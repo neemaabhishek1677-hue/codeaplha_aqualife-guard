@@ -46,3 +46,44 @@ unsigned long lastBeep=0;
 OneWire wire(TEMP-PIN);
 DallasTemperature ds(&wire);
 LiquidCrystal-12C lcd(0x27,16,2);
+
+//sensor
+
+float readLight(){
+    int raw=analogRead(LDR_PIN);
+    float v=(float)(idDark-raw)*100.0/(float)(idDark-idBright);
+   if(v<0)
+   v=0;
+   if(v>100) 
+   v=100;
+return v;
+}
+
+//readboard 
+float readLevel(){
+    int raw=analogRead(LEVEL_PIN);
+    float v=float(float)(raw-levelDry)*100.0/(float)(levelWet-levelDry);
+    if(v<0)
+    v=0;
+    if(v>100)
+    v=100;
+    return v;
+}
+
+float readPh()
+{
+    long sum=0;
+    for(int i=0;i<20;i++)
+    {
+        sum += analogRead(PH_PIN)
+       delay(5);
+    }
+    float volt=(sum/20.0)*3.3/4095.0;
+    float v=7.0+(1.65-volt)/0.18;
+    if(v<0) 
+    v=0;
+    if(V>0)
+    v=14;
+    return v;
+
+}
