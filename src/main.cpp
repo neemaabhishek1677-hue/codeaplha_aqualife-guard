@@ -31,7 +31,7 @@ float temp=27.0;
 float light=0;
 float level=0;
 float ph=7.0;
-float deVal=0;
+float doVal=0;
 
 String state="START";
 bool pumpOn=false;
@@ -108,7 +108,14 @@ if(d>14)
 d=14;
 return d;
 }
+void pump(bool on){
+    pumpOn;
+    if(relayLow) 
+    digitalWrite(RELAY_PIN,on?LOW:HIGH);
+    else
+    digitalWrite(RELAY_PIN,on?HIGH:LOW);
 
+}
 void leds(){
     if(state=="SAFE")
     {
@@ -150,7 +157,7 @@ WiFi.begin(ssid, pwd);
 
 
 unsigned long t0=millis();
-while(WiFi.status()!=WL_CONNECTED && millis()-to<15000)
+while(WiFi.status()!=WL_CONNECTED && millis()-t0<15000)
 {
     delay(300);
     Serial.print(".");
@@ -159,7 +166,7 @@ Serial.println();
 
 if(WiFi.status()==WL_CONNECTED){
     Serial.print("ip");
-    Serial.rpintln("no wifi ,offline mode");
+    Serial.pintln("no wifi ,offline mode");
 }
 else{
     Serial.println("no wifi,offline mode");
@@ -177,7 +184,6 @@ out["ph"]=ph;
 
 
 String body;
-String body;
 serializeJson(out,body);
 
 HTTPClient http;
@@ -186,13 +192,13 @@ if(!http.begin(url))
 return false;
 http.addHeader("Content-Type","application/json");
 
-int code=http.PoST(body);
+int code=http.POST(body);
 bool ok=false;
 
 if(code==200)
 {
     JsonDocument in;
-    if(!deserializeJson(in< http.getString()))
+    if(!deserializeJson(in, http.getString()))
     {
 pumpOn=in["aerator"] | false;
 alarmOn=in["alarm"] | false;
@@ -212,12 +218,12 @@ return ok;
 void offline(){
     doVal=estimate();
 
-    bool hot=temp>=30/0;
+    bool hot=temp>=30.0;
     bool dark=light<40.0;
     pumpOn=(doVal<5.0) || (hot && dark);
     alarmOn=(doVal<3.0);
     if(doVal<3.0)
-    state="CRitiCAL";
+    state="CRITICAL";
 else if(doVal<5.0)
 state ="WARNING";
 else state="SAFE";
@@ -228,14 +234,14 @@ else state="SAFE";
 void show(){
     char a[24];
     char b[24];
-    snprintf(a,sizeof(a),"T%.ifC L%2.0f%% %s",temp.light,linked?"ON ": "OFF");
-    snprintf(b,sizeof(b),"DO%.if %.4s P%s",doVal,state/c_str(),pumpOn?"ON":"OFF");
+    snprintf(a,sizeof(a),"T%.1fC L%2.0f%% %s",temp,light,linked?"ON ": "OFF");
+    snprintf(b,sizeof(b),"DO%.if %.4s P%s",doVal,state.c_str(),pumpOn?"ON":"OFF");
 
     lcd.setCursor(0,0);
     lcd.print("   ");
     lcd.setCursor(0,1);
     lcd.print("   ");
-    lcd.setCursor(0.0);
+    lcd.setCursor(0,0);
     lcd.print(a);
     lcd.setCursor(0,1);
     lcd.print(b);
@@ -269,7 +275,7 @@ void setup()
     lcd.print("starting");
 
     ds.begin();
-    ds.setresolution(12);
+    ds.setResolution(12);
     Serial.print("temp sensores");
     Serial.println(ds.getDeviceCount());
     wifi();
@@ -285,13 +291,18 @@ void loop(){
     if(millis()-lastSend>=2000)
     {
         lastSend=millis();
+        ds.requestTemperatures();
         float t=ds.getTempCByIndex(0);
-        if(t>-5= && t<90)
+        if(t>-50.0= && t<90.0)
         temp=t;
 
         light=readLight();
         level=readLevel();
-        if(havePh) ph=readPh();
+        if(havePh) 
+        ph=readPh();
+ linked=SendData();
+    if(!linked) offline();
+
         pump(pumpOn);
         leds();
         Serial.print("t=");
@@ -307,7 +318,7 @@ void loop(){
         Serial.print(" pump=");
         Serial.print(pumpOn);
         Serial.print(" net=");
-        Serial.print(linked);
+        Serial.println(linked);
 
     }
     buzzer();
