@@ -240,3 +240,24 @@ void show(){
     lcd.setCursor(0,1);
     lcd.print(b);
 }
+
+//setup
+
+void setup()
+{
+    Serial.begin(115200);
+    delay(300);
+    Serial.println();
+    Serial.println("aqualife guard");
+
+    pinMode(RELAY_PIN,OUTPUT);
+    pinMode(BUZZ_PIN,OUTPUT);
+    pinMode(GREEN_PIN,OUTPUT);
+    pinMode(RED_PIN,OUTPUT);
+    pinMode(LDR_PIN,INPUT);
+    pinMode(LEVEL_PIN,INPUT);
+    
+    
+}
+
+
