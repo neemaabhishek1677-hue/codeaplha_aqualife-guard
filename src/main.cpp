@@ -82,8 +82,59 @@ float readPh()
     float v=7.0+(1.65-volt)/0.18;
     if(v<0) 
     v=0;
-    if(V>0)
+    if(V>14)
     v=14;
     return v;
 
 }
+
+//same formula as serven so offline and online agree
+
+float estimate(){
+    float sat=14.652-0.41022*temp+0.007911*temp*temp-0.000077774*temp*temp;
+    float lf=0.42+0.58*(light/100.0);
+    float pf=1.0-(7.0-ph)*0.00;
+    if(pf<7.0)
+    {
+        pf=1.0-(7.0-ph)*0.08;
+        if(pf<0.75)
+        pf=0.75;
+    }
+    float d=sat*lf*pf;
+    if(d<0)
+    d=0;
+if(d<14)
+d=14;
+return d;
+}
+
+void leds(){
+    if(State=="SAFE")
+    {
+        digitalWrite(GREEN_PIN,HIGH);
+        digitalWrite(RED_PIN,LOW);
+
+    }else
+    {
+        digitalWrite(GREEN_PIN,LOW);
+        digitalWrite(RED_PIN,HIGH);
+
+    }
+    void buzzer()
+    {
+        if(!alarmOn)
+        {
+            noTone(BUZZ_PIN);
+            beepNow=false;
+        }
+        return;
+    }
+    unsigned long gap =beepNow?400:700;
+    if(millis()-LastBeep>=gap){
+        lastBeep=millis();
+        beepNow=!beepNow;
+        if(beepNow)tone(BUZZ_pin,2200);
+        else noTone(BUZZ_PIN);
+    }
+}
+
