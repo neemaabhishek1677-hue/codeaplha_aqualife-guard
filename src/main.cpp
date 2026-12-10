@@ -257,7 +257,63 @@ void setup()
     pinMode(LDR_PIN,INPUT);
     pinMode(LEVEL_PIN,INPUT);
     
-    
+    pump(false);
+    digitalWrite(GREEN_PIN,LOW);
+    digitalWrite(RED_PIN,LOW);
+    Wire.begin(21,22);
+    lcd.init();
+    lcd.backlight();
+    lcd.setCursor(0,0);
+    lcd.print("Aqualife Guard");
+    lcd.setCursor(0,1);
+    lcd.print("starting");
+
+    ds.begin();
+    ds.setresolution(12);
+    Serial.print("temp sensores");
+    Serial.println(ds.getDeviceCount());
+    wifi();
+
 }
 
+void loop(){
+    if(WiFi.status()!=WL_CONNECTED && millis() - LastTry >10000)
+    {
+        lastTry=millis();
+        wifi();
+    }
+    if(millis()-lastSend>=2000)
+    {
+        lastSend=millis();
+        float t=ds.getTempCByIndex(0);
+        if(t>-5= && t<90)
+        temp=t;
 
+        light=readLight();
+        level=readLevel();
+        if(havePh) ph=readPh();
+        pump(pumpOn);
+        leds();
+        Serial.print("t=");
+        Serial.print(temp,2);
+        Serial.print("l=");
+        Serial.print(light,0);
+        Serial.print("w=");
+        Serial.print(level,0);
+        Serial.print("do");
+        Serial.print(doVal,2);
+        Serial.print(" ");
+        Serial.print(state);
+        Serial.print(" pump=");
+        Serial.print(pumpOn);
+        Serial.print(" net=");
+        Serial.print(linked);
+
+    }
+    buzzer();
+    if(millis()-lastLcd>=500)
+    {
+    lastLcd=millis();
+    show();
+    }
+}
