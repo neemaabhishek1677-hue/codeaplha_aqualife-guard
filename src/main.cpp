@@ -29,7 +29,7 @@ int levelWet=2500;
 
 float temp=27.0;
 float light=0;
-int level=0;
+float level=0;
 float ph=7.0;
 float deVal=0;
 
@@ -37,21 +37,22 @@ String state="START";
 bool pumpOn=false;
 bool alarmOn=false;
 bool linked=false;
+bool beepNow=false;
 
 unsigned long lastSend=0;
 unsigned long lastTry=0;
 unsigned long lastLcd=0;
 unsigned long lastBeep=0;
 
-OneWire wire(TEMP-PIN);
+OneWire wire(TEMP_PIN);
 DallasTemperature ds(&wire);
-LiquidCrystal-12C lcd(0x27,16,2);
+LiquidCrystal_I2C lcd(0x27,16,2);
 
 //sensor
 
 float readLight(){
     int raw=analogRead(LDR_PIN);
-    float v=(float)(idDark-raw)*100.0/(float)(idDark-idBright);
+    float v=(float)(idrDark-raw)*100.0/(float)(idrDark-idrBright);
    if(v<0)
    v=0;
    if(v>100) 
@@ -62,7 +63,7 @@ return v;
 //readboard 
 float readLevel(){
     int raw=analogRead(LEVEL_PIN);
-    float v=float(float)(raw-levelDry)*100.0/(float)(levelWet-levelDry);
+    float v=(float)(raw-levelDry)*100.0/(float)(levelWet-levelDry);
     if(v<0)
     v=0;
     if(v>100)
@@ -75,14 +76,14 @@ float readPh()
     long sum=0;
     for(int i=0;i<20;i++)
     {
-        sum += analogRead(PH_PIN)
+        sum += analogRead(PH_PIN);
        delay(5);
     }
     float volt=(sum/20.0)*3.3/4095.0;
     float v=7.0+(1.65-volt)/0.18;
     if(v<0) 
     v=0;
-    if(V>14)
+    if(v>14)
     v=14;
     return v;
 
@@ -91,10 +92,10 @@ float readPh()
 //same formula as serven so offline and online agree
 
 float estimate(){
-    float sat=14.652-0.41022*temp+0.007911*temp*temp-0.000077774*temp*temp;
+    float sat=14.652-0.41022*temp+0.007911*temp*temp-0.000077774*temp*temp*temp;
     float lf=0.42+0.58*(light/100.0);
-    float pf=1.0-(7.0-ph)*0.00;
-    if(pf<7.0)
+    float pf=1.0-(ph-7.0)*0.03;
+    if(ph<7.0)
     {
         pf=1.0-(7.0-ph)*0.08;
         if(pf<0.75)
@@ -103,13 +104,13 @@ float estimate(){
     float d=sat*lf*pf;
     if(d<0)
     d=0;
-if(d<14)
+if(d>14)
 d=14;
 return d;
 }
 
 void leds(){
-    if(State=="SAFE")
+    if(state=="SAFE")
     {
         digitalWrite(GREEN_PIN,HIGH);
         digitalWrite(RED_PIN,LOW);
@@ -119,22 +120,29 @@ void leds(){
         digitalWrite(GREEN_PIN,LOW);
         digitalWrite(RED_PIN,HIGH);
 
-    }
+    }}
     void buzzer()
     {
         if(!alarmOn)
         {
             noTone(BUZZ_PIN);
             beepNow=false;
+             return;
         }
-        return;
-    }
+
+    
     unsigned long gap =beepNow?400:700;
-    if(millis()-LastBeep>=gap){
+    if(millis()-lastBeep>=gap){
         lastBeep=millis();
         beepNow=!beepNow;
-        if(beepNow)tone(BUZZ_pin,2200);
+        if(beepNow)tone(BUZZ_PIN,2200);
         else noTone(BUZZ_PIN);
     }
+}
+
+//wifi
+void wifi()
+{
+    
 }
 
