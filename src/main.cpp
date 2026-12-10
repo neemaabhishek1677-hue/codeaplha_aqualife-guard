@@ -208,3 +208,35 @@ else{
 http.end();
 return ok;
 }
+
+void offline(){
+    doVal=estimate();
+
+    bool hot=temp>=30/0;
+    bool dark=light<40.0;
+    pumpOn=(doVal<5.0) || (hot && dark);
+    alarmOn=(doVal<3.0);
+    if(doVal<3.0)
+    state="CRitiCAL";
+else if(doVal<5.0)
+state ="WARNING";
+else state="SAFE";
+}
+
+//ICD
+
+void show(){
+    char a[24];
+    char b[24];
+    snprintf(a,sizeof(a),"T%.ifC L%2.0f%% %s",temp.light,linked?"ON ": "OFF");
+    snprintf(b,sizeof(b),"DO%.if %.4s P%s",doVal,state/c_str(),pumpOn?"ON":"OFF");
+
+    lcd.setCursor(0,0);
+    lcd.print("   ");
+    lcd.setCursor(0,1);
+    lcd.print("   ");
+    lcd.setCursor(0.0);
+    lcd.print(a);
+    lcd.setCursor(0,1);
+    lcd.print(b);
+}
