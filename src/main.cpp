@@ -143,6 +143,25 @@ void leds(){
 //wifi
 void wifi()
 {
-    
-}
+Serial.print("Joining");
+Serial.println(ssid);
+WiFi.mode(WIFI_STA);
+WiFi.begin(ssid, pwd);
 
+
+unsigned long t0=millis();
+while(WiFi.status()!=WL_CONNECTED && millis()-to<15000)
+{
+    delay(300);
+    Serial.print(".");
+}
+Serial.println();
+
+if(WiFi.status()==WL_CONNECTED){
+    Serial.print("ip");
+    Serial.rpintln("no wifi ,offline mode");
+}
+else{
+    Serial.println("no wifi,offline mode");
+
+}}
