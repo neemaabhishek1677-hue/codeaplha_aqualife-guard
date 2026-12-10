@@ -165,3 +165,46 @@ else{
     Serial.println("no wifi,offline mode");
 
 }}
+
+bool sendData(){
+    if(WiFi.status()!=WL_CONNECTED)
+    return false;
+JsonDocument out;
+out["temp"]=temp;
+out["light"]=light;
+out["water"]=level;
+out["ph"]=ph;
+
+
+String body;
+String body;
+serializeJson(out,body);
+
+HTTPClient http;
+http.setTimeout(3000);
+if(!http.begin(url))
+return false;
+http.addHeader("Content-Type","application/json");
+
+int code=http.PoST(body);
+bool ok=false;
+
+if(code==200)
+{
+    JsonDocument in;
+    if(!deserializeJson(in< http.getString()))
+    {
+pumpOn=in["aerator"] | false;
+alarmOn=in["alarm"] | false;
+doVal=in["do"] | 0.0;
+state=String((const char*)(in["status"] | "UNKNOWN"));
+ok=true;
+    }
+}
+else{
+    Serial.print("http ");
+    Serial.println(code);
+}
+http.end();
+return ok;
+}
