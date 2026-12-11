@@ -21,8 +21,45 @@ body{margin:0;background:#0b1220;color:#e8f1ff;padding:12px;font-family:sans-ser
 .r{display:flex;justify-content:space-between;padding:6px 0;border-border_bottom;1px soild #1e2f47;font-size:14px}
 .al{background:#3a1520;border-color:#ff4d5e;text-align:center;font-weight:700;display:none}
 .log{font-size:12px;color:#8aa0bd;max-height:130px;overflow:auto}
-
-
+input(width:100%;accent-color:#22b8cf)
+button,select{background:#1b2b42;color:#c8fiff;border:1px solid #le2f47;border-radius:8px;padding:6px 1-px}
         </style>
     </head>
+    <body>
+      <div class="g">
+        <div class="c full hero">
+          <div><div class="do" id="do">--</div><small id="src">waiting...</small>
+        </div>
+        <div ><span class="pill" id="st">NO DATA</span><div id="upd" style="font-size:11px;margin-top:6px"></div>
+      </div>
+      <div class="c full ai" d="ai">CRITICAL - OXYGEN BELOW # mg/L</div>
+      <div class="c>
+        <b>Live Readings></b>
+        <div class="r"><span>Temp</span><span id="t">--</span></div>
+        <div class="r"><span>Water</span><span id="w">--</span></div>
+        <div class="r"><span>pH</span><span id="p">--</span></div>
+        <div class="r"><span>Aerator</span><span id="ae">--</span></div>
+        <div class="r"><span>04:00 Forecast</span><span id="fc">--</span></div>
+        </div>
+        <div class-"c"></div>
+        <b>oxygen Trend (3 mg/L limit)</b>
+        <canvas id="cv" width="400" height="140" style="width:100%"></canvas>
+        </div>
+        <div class="c">
+          <b>Demo Simulator</b>
+         <div>Temp: <b id="tL">27</b> °C <input type="range" min="18" max="38" step="0.5" value="27" oninput="sim('temp',this.value,'tL')"></div>
+    <div>Light: <b id="lL">70</b> % <input type="range" min="0" max="100" value="70" oninput="sim('light',this.value,'lL')"></div>
+    <div>pH: <b id="pL">7.2</b> <input type="range" min="5" max="9" step="0.1" value="7.2" oninput="sim('ph',this.value,'pL')"></div>
+    <div>Water: <b id="wL">80</b> % <input type="range" min="0" max="100" value="80" oninput="sim('water',this.value,'wL')"></div>
+  </div>
+  <div class="c">
+    <b>Voice Alert</b><br><br>
+    <select id="ig"><option value="kn-IN">ಕನ್ನಡ</option><option value="hi_IN">हिंदी</option><option value="en-IN">English</option></select>
+    <button oneclick="say('c')">Test critical</button>
+     <button oneclick="say('s')">Test Safe</button>"
+  </div>
+
+  <div class="c full"><b>Event Log</b><div class="log"</div>
+    <\div>
+    </body>
 </html>
