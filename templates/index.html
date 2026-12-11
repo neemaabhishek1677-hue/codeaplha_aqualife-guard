@@ -12,17 +12,17 @@ body{margin:0;background:#0b1220;color:#e8f1ff;padding:12px;font-family:sans-ser
   @media(max-width:650px){ .g{grid-template-columns:1fr} }   
 
 .c{background : #111c2e;border:1px solid #1e2f47;border-radius:12px;padding:12px}
-}
+
 .full{grid-column:1/-1}
-.hero{display :flex ;justify-content:space-between;align-itmes:center}
-.do{front- size 48px font weight 700;}
+.hero{display :flex ;justify-content:space-between;align-items:center}
+.do{font-size:48px;font-weight:700}
 .pill{padding : 5px 12px;border-radius:20px;font-weight:700 ;font-size:13px;background:#1b2b42 }
-.SAFE{color:#28c76f}.WARNING{color:f5a623}.CRITICAL{color:#ff4d5e}
-.r{display:flex;justify-content:space-between;padding:6px 0;border_bottom;1px soild #1e2f47;font-size:14px}
-.al{background:#3a1520;border-color:#ff4d5e;color:ff4d5e;text-align:center;font-weight:700;display:none}
+.SAFE{color:#28c76f}.WARNING{color:#f5a623}.CRITICAL{color:#ff4d5e}
+.r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1e2f47;font-size:14px}
+.al{background:#3a1520;border-color:#ff4d5e;color:#ff4d5e;text-align:center;font-weight:700;display:none}
 .log{font-size:12px;color:#8aa0bd;max-height:130px;overflow:auto}
 input{width:100%;accent-color:#22b8cf}
-button,select{background:#1b2b42;color:#e8fiff;border:1px solid #1e2f47;border-radius:8px;padding:6px 10px}
+button,select{background:#1b2b42;color:#e8f1ff;border:1px solid #1e2f47;border-radius:8px;padding:6px 10px}
         </style>
     </head>
     <body>
@@ -30,18 +30,19 @@ button,select{background:#1b2b42;color:#e8fiff;border:1px solid #1e2f47;border-r
         <div class="c full hero">
           <div><div class="do" id="do">--</div><small id="src">waiting...</small>
         </div>
-        <div ><span class="pill" id="st">NO DATA</span><div id="upd" style="font-size:11px;margin-top:6px"></div>
+        <div ><span class="pill" id="st">NO DATA</span><div id="upd" style="font-size:11px;margin-top:6px"></div></div>
       </div>
-      <div class="c full ai" d="ai">CRITICAL - OXYGEN BELOW # mg/L</div>
-      <div class="c>
-        <b>Live Readings></b>
+<div class="c full al" id="al">CRITICAL - OXYGEN BELOW 3 mg/L</div>
+      <div class="c">
+        <b>Live Readings</b>
         <div class="r"><span>Temp</span><span id="t">--</span></div>
+        <div class="r"><span>Light</span><span id="l">--</span></div>
         <div class="r"><span>Water</span><span id="w">--</span></div>
         <div class="r"><span>pH</span><span id="p">--</span></div>
         <div class="r"><span>Aerator</span><span id="ae">--</span></div>
         <div class="r"><span>04:00 Forecast</span><span id="fc">--</span></div>
         </div>
-        <div class-"c"></div>
+        <div class="c">
         <b>oxygen Trend (3 mg/L limit)</b>
         <canvas id="cv" width="400" height="140" style="width:100%"></canvas>
         </div>
@@ -54,65 +55,56 @@ button,select{background:#1b2b42;color:#e8fiff;border:1px solid #1e2f47;border-r
   </div>
   <div class="c">
     <b>Voice Alert</b><br><br>
-    <select id="ig"><option value="kn-IN">ಕನ್ನಡ</option><option value="hi_IN">हिंदी</option><option value="en-IN">English</option></select>
-    <button oneclick="say('c')">Test critical</button>
-     <button oneclick="say('s')">Test Safe</button>"
+    <select id="lg"><option value="kn-IN">ಕನ್ನಡ</option><option value="hi-IN">हिंदी</option><option value="en-IN">English</option></select>
+  
+    <button onclick="say('c')">Test Critical</button>
+    <button onclick="say('s')">Test Safe</button>
   </div>
 
-  <div class="c full"><b>Event Log</b><div class="log"</div>
-    <\div>
-    <script>
-      const $=i>document.getElementById(i);
-      let prev=null,ac=null;
-     const MSG={
+  <div class="c full"><b>Event Log</b><div class="log" id="log"></div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+let prev=null,ac=null;
+const MSG={
   c:{"kn-IN":"ಎಚ್ಚರಿಕೆ! ಕೊಳದಲ್ಲಿ ಆಮ್ಲಜನಕ ಕಡಿಮೆಯಾಗಿದೆ. ಏರೇಟರ್ ಆನ್ ಆಗಿದೆ.","hi-IN":"चेतावनी! तालाब में ऑक्सीजन कम है। एरेटर चालू है।","en-IN":"Warning. Oxygen is low. Aerator switched on."},
   s:{"kn-IN":"ಕೊಳದ ಆಮ್ಲಜನಕ ಸಾಮಾನ್ಯವಾಗಿದೆ. ಏರೇಟರ್ ಆಫ್ ಆಗಿದೆ.","hi-IN":"तालाब में ऑक्सीजन सामान्य है। एरेटर बंद है।","en-IN":"Oxygen normal. Aerator off."}
 };
 function say(k){
   if(!('speechSynthesis' in window))return;
-  speachSynthesis.cancel();
-  let u=new SpeechSynthesiUtterence{MSG[k][$('ig'}.value]);
-  u.lang=$('lg').value;speechSysnthesis.speak(u);
-
-  )
-
-  function beep(){
-    try(ac= || new(AudioContext||webkitAudioContext)();let o=ac,createOscillator();o.frequency.value=800;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){})
-  }
-  function sim(k,v,lbl){
-    $(lbl).text.Content=v;
-    fetch('/api/simulate',[method:'PoST',headers:{'content-Type':'application/json'},body:JSON.stringify({[k]:+v})]);
-  }
-  async function tick(){
-    try{
-      let s=await(await fetch('api/state')).json();
-      $('do').textContent=(s.do??'--')+'mg/L';
-      $('st').textContent=s.status || 'NO DATA'; $('st').className='pill' +(s.status ||'');
-      $('src').textContent=s.source=='esp32'?'Live ESP32':'simulated';
-      $('upd').textContent=s.updated||°C';$('1').textcContent=s.litht+'%';$('w').textContent=s.water+'%';
-      $('p').textContent=s.ph;$('fc').txtContent=s.forecast+'mg/L';
-      $('t').textContent=s.temp+' °C';$('1').textContent=s.light+'%';$('W').textContent=s.water+' %';
-          $('ae').textContent=s.aerator?'ON':'OFF';$('ae').className=s.aerator?'SAFE':'';
+  speechSynthesis.cancel();
+  let u=new SpeechSynthesisUtterance(MSG[k][$('lg').value]);
+  u.lang=$('lg').value;speechSynthesis.speak(u);
+}
+function beep(){
+  try{ac=ac||new(AudioContext||webkitAudioContext)();let o=ac.createOscillator();o.frequency.value=800;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){}
+}
+function sim(k,v,lbl){
+  $(lbl).textContent=v;
+  fetch('/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({[k]:+v})});
+}
+async function tick(){
+  try{
+    let s=await(await fetch('/api/state')).json();
+    $('do').textContent=(s.do??'--')+' mg/L';
+    $('st').textContent=s.status||'NO DATA';$('st').className='pill '+(s.status||'');
+    $('src').textContent=s.source=='esp32'?'Live ESP32':'Simulated';
+    $('upd').textContent=s.updated||'';
+    $('t').textContent=s.temp+' °C';$('l').textContent=s.light+' %';$('w').textContent=s.water+' %';
+    $('p').textContent=s.ph;$('fc').textContent=s.forecast+' mg/L';
+    $('ae').textContent=s.aerator?'ON':'OFF';$('ae').className=s.aerator?'SAFE':'';
     $('al').style.display=s.alarm?'block':'none';
+    if(s.alarm)$('al').textContent='CRITICAL - oxygen '+s.do+' mg/L, below 3 mg/L';
     $('log').innerHTML=(s.events||[]).map(e=>`<div><b>${e.time}</b> ${e.text}</div>`).join('');
-     let c=$('cv'),x=c.getContent('2d'),h=s.history || [];
-     x.clearRect(0,0,400,140);
-     x.lineWidth=1;x.StrokeyStyles=='#ff4d5e';x.beginPath();x.moveTo(0.98);x.LineTo(400,98);x.stroke();
-     <if></if>
-     <h class="length">
-      <1></1>
-     </h>
-     x.strokeStyle='#22b8cf';x.lineWidth=3;X.beginPath();h.forEach((v,i)=>?x.;ineTo(i*400/(h.length-1),140-v.do*14):x.moveTo(0,140-v.do*14));x.stroke
-
-    }
-    if(prev&&prev!=s.status){if(s.status=='CRItiCAL'){say('c');beep()}if(s.status=='SAFE')say('s')}
+    let c=$('cv'),x=c.getContext('2d'),h=s.history||[];
+    x.clearRect(0,0,400,140);
+    x.lineWidth=1;x.strokeStyle='#ff4d5e';x.beginPath();x.moveTo(0,98);x.lineTo(400,98);x.stroke();
+    if(h.length>1){x.strokeStyle='#22b8cf';x.lineWidth=3;x.beginPath();h.forEach((v,i)=>i?x.lineTo(i*400/(h.length-1),140-v.do*14):x.moveTo(0,140-v.do*14));x.stroke();}
+    if(prev&&prev!=s.status){if(s.status=='CRITICAL'){say('c');beep()}if(s.status=='SAFE')say('s')}
     prev=s.status;
-
-  }
-  catch(e){}
+  }catch(e){}
 }
 tick();setInterval(tick,2000);
-   
 </script>
     </body>
 </html>
