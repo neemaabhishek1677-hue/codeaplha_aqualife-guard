@@ -246,7 +246,6 @@ void show(){
     lcd.setCursor(0,1);
     lcd.print(b);
 }
-
 //setup
 
 void setup()
