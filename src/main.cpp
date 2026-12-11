@@ -109,7 +109,7 @@ d=14;
 return d;
 }
 void pump(bool on){
-    pumpOn;
+    pumpOn=on;
     if(relayLow) 
     digitalWrite(RELAY_PIN,on?LOW:HIGH);
     else
@@ -166,7 +166,7 @@ Serial.println();
 
 if(WiFi.status()==WL_CONNECTED){
     Serial.print("ip");
-    Serial.pintln("no wifi ,offline mode");
+    Serial.println(WiFi.localIP());
 }
 else{
     Serial.println("no wifi,offline mode");
@@ -234,13 +234,13 @@ else state="SAFE";
 void show(){
     char a[24];
     char b[24];
-    snprintf(a,sizeof(a),"T%.1fC L%2.0f%% %s",temp,light,linked?"ON ": "OFF");
-    snprintf(b,sizeof(b),"DO%.if %.4s P%s",doVal,state.c_str(),pumpOn?"ON":"OFF");
+    snprintf(a,sizeof(a),"T%.1fC L%2.0f%% %s",temp,light,linked?"ON ":"OFF");
+    snprintf(b,sizeof(b),"DO%.1f %.4s P%s",doVal,state.c_str(),pumpOn?"ON":"OFF");
 
     lcd.setCursor(0,0);
-    lcd.print("   ");
+    lcd.print("                ");
     lcd.setCursor(0,1);
-    lcd.print("   ");
+    lcd.print("                ");
     lcd.setCursor(0,0);
     lcd.print(a);
     lcd.setCursor(0,1);
@@ -283,7 +283,7 @@ void setup()
 }
 
 void loop(){
-    if(WiFi.status()!=WL_CONNECTED && millis() - LastTry >10000)
+if(WiFi.status()!=WL_CONNECTED && millis() - lastTry >10000)
     {
         lastTry=millis();
         wifi();
@@ -293,14 +293,14 @@ void loop(){
         lastSend=millis();
         ds.requestTemperatures();
         float t=ds.getTempCByIndex(0);
-        if(t>-50.0= && t<90.0)
+       if(t>-50.0 && t<90.0)
         temp=t;
 
         light=readLight();
         level=readLevel();
         if(havePh) 
         ph=readPh();
- linked=SendData();
+linked=sendData();
     if(!linked) offline();
 
         pump(pumpOn);
