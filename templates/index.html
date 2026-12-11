@@ -61,5 +61,58 @@ button,select{background:#1b2b42;color:#e8fiff;border:1px solid #1e2f47;border-r
 
   <div class="c full"><b>Event Log</b><div class="log"</div>
     <\div>
+    <script>
+      const $=i>document.getElementById(i);
+      let prev=null,ac=null;
+     const MSG={
+  c:{"kn-IN":"ಎಚ್ಚರಿಕೆ! ಕೊಳದಲ್ಲಿ ಆಮ್ಲಜನಕ ಕಡಿಮೆಯಾಗಿದೆ. ಏರೇಟರ್ ಆನ್ ಆಗಿದೆ.","hi-IN":"चेतावनी! तालाब में ऑक्सीजन कम है। एरेटर चालू है।","en-IN":"Warning. Oxygen is low. Aerator switched on."},
+  s:{"kn-IN":"ಕೊಳದ ಆಮ್ಲಜನಕ ಸಾಮಾನ್ಯವಾಗಿದೆ. ಏರೇಟರ್ ಆಫ್ ಆಗಿದೆ.","hi-IN":"तालाब में ऑक्सीजन सामान्य है। एरेटर बंद है।","en-IN":"Oxygen normal. Aerator off."}
+};
+function say(k){
+  if(!('speechSynthesis' in window))return;
+  speachSynthesis.cancel();
+  let u=new SpeechSynthesiUtterence{MSG[k][$('ig'}.value]);
+  u.lang=$('lg').value;speechSysnthesis.speak(u);
+
+  )
+
+  function beep(){
+    try(ac= || new(AudioContext||webkitAudioContext)();let o=ac,createOscillator();o.frequency.value=800;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}catch(e){})
+  }
+  function sim(k,v,lbl){
+    $(lbl).text.Content=v;
+    fetch('/api/simulate',[method:'PoST',headers:{'content-Type':'application/json'},body:JSON.stringify({[k]:+v})]);
+  }
+  async function tick(){
+    try{
+      let s=await(await fetch('api/state')).json();
+      $('do').textContent=(s.do??'--')+'mg/L';
+      $('st').textContent=s.status || 'NO DATA'; $('st').className='pill' +(s.status ||'');
+      $('src').textContent=s.source=='esp32'?'Live ESP32':'simulated';
+      $('upd').textContent=s.updated||°C';$('1').textcContent=s.litht+'%';$('w').textContent=s.water+'%';
+      $('p').textContent=s.ph;$('fc').txtContent=s.forecast+'mg/L';
+      $('t').textContent=s.temp+' °C';$('1').textContent=s.light+'%';$('W').textContent=s.water+' %';
+          $('ae').textContent=s.aerator?'ON':'OFF';$('ae').className=s.aerator?'SAFE':'';
+    $('al').style.display=s.alarm?'block':'none';
+    $('log').innerHTML=(s.events||[]).map(e=>`<div><b>${e.time}</b> ${e.text}</div>`).join('');
+     let c=$('cv'),x=c.getContent('2d'),h=s.history || [];
+     x.clearRect(0,0,400,140);
+     x.lineWidth=1;x.StrokeyStyles=='#ff4d5e';x.beginPath();x.moveTo(0.98);x.LineTo(400,98);x.stroke();
+     <if></if>
+     <h class="length">
+      <1></1>
+     </h>
+     x.strokeStyle='#22b8cf';x.lineWidth=3;X.beginPath();h.forEach((v,i)=>?x.;ineTo(i*400/(h.length-1),140-v.do*14):x.moveTo(0,140-v.do*14));x.stroke
+
+    }
+    if(prev&&prev!=s.status){if(s.status=='CRItiCAL'){say('c');beep()}if(s.status=='SAFE')say('s')}
+    prev=s.status;
+
+  }
+  catch(e){}
+}
+tick();setInterval(tick,2000);
+   
+</script>
     </body>
 </html>
